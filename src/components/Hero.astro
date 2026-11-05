@@ -3,14 +3,18 @@
 import { site } from "../config/site";
 
 const slides = site.heroSlides;
+const duration = Math.max(site.heroSeconds * 1000, 1000);
 ---
 
-<section id="home" style={`--secs:${site.heroSeconds}s`}>
+<section
+  id="home"
+  style={`--secs:${duration}ms`}
+  data-duration={duration}
+>
   <h1 class="sr-only">
     {site.name}: watch showroom in Piravom, Kerala
   </h1>
 
-  <!-- Hero image slider -->
   <div
     class="relative w-full overflow-hidden bg-beige aspect-[4/3] sm:aspect-[16/7] max-h-[720px]"
     data-stage
@@ -39,7 +43,6 @@ const slides = site.heroSlides;
     ))}
   </div>
 
-  <!-- Slide navigation and progress bars -->
   <div class="wrap">
     <div
       class="flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-5 md:justify-center"
@@ -54,7 +57,6 @@ const slides = site.heroSlides;
           aria-current={i === 0 ? "true" : undefined}
         >
           <span class="block px-2 pb-3">{s.label}</span>
-
           <span class="track">
             <span class="fill"></span>
           </span>
@@ -83,16 +85,21 @@ const slides = site.heroSlides;
   }
 
   .tab.active .fill {
-    transform: scaleX(1);
+    animation: fillbar var(--secs) linear forwards;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    [data-slide] {
-      transition: opacity 700ms ease;
+  @keyframes fillbar {
+    to {
+      transform: scaleX(1);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .tab.active .fill {
+      animation: none;
+      transform: scaleX(1);
+    }
+
     [data-slide] {
       transition: none;
     }
@@ -111,24 +118,17 @@ const slides = site.heroSlides;
       section.querySelectorAll<HTMLElement>("[data-slide]")
     );
 
-    const duration = Math.max(site.heroSeconds * 1000, 1000);
+    const duration = Number(section.dataset.duration) || 6000;
 
     let currentIndex = 0;
     let timer: number | undefined;
-    let startedAt = 0;
-    let remaining = duration;
-    let isPaused = false;
-
-    function updateProgress(index: number, progress: number) {
-      const fill = tabs[index]?.querySelector<HTMLElement>(".fill");
-
-      if (fill) {
-        fill.style.transform = `scaleX(${Math.min(1, Math.max(0, progress))})`;
-      }
-    }
 
     function showSlide(index: number) {
       if (!tabs.length || !slides.length) return;
+
+      if (timer !== undefined) {
+        window.clearTimeout(timer);
+      }
 
       currentIndex = (index + slides.length) % slides.length;
 
@@ -148,55 +148,24 @@ const slides = site.heroSlides;
         const active = i === currentIndex;
 
         slide.style.opacity = active ? "1" : "0";
-        slide.setAttribute("aria-hidden", active ? "false" : "true");
+        slide.setAttribute("aria-hidden", String(!active));
       });
 
-      tabs.forEach((_, i) => updateProgress(i, 0));
+      // Restart only the selected progress bar.
+      const fill = tabs[currentIndex].querySelector<HTMLElement>(".fill");
 
-      remaining = duration;
-      startTimer();
-    }
-
-    function clearTimer() {
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-        timer = undefined;
-      }
-    }
-
-    function startTimer() {
-      clearTimer();
-
-      if (isPaused || document.hidden || slides.length <= 1) return;
-
-      startedAt = performance.now();
-
-      timer = window.setTimeout(() => {
-        showSlide(currentIndex + 1);
-      }, remaining);
-    }
-
-    function pauseTimer() {
-      if (isPaused) return;
-
-      isPaused = true;
-
-      if (timer !== undefined) {
-        remaining = Math.max(
-          0,
-          remaining - (performance.now() - startedAt)
-        );
+      if (fill) {
+        fill.style.animation = "none";
+        void fill.offsetWidth;
+        fill.style.animation = "";
       }
 
-      clearTimer();
-      updateProgress(currentIndex, 1 - remaining / duration);
-    }
-
-    function resumeTimer() {
-      if (!isPaused) return;
-
-      isPaused = false;
-      startTimer();
+      // Automatically advance to the next slide.
+      if (slides.length > 1) {
+        timer = window.setTimeout(() => {
+          showSlide(currentIndex + 1);
+        }, duration);
+      }
     }
 
     tabs.forEach((tab, index) => {
@@ -205,27 +174,6 @@ const slides = site.heroSlides;
       });
     });
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        pauseTimer();
-      } else {
-        resumeTimer();
-      }
-    });
-
-    // Keep the progress bar in sync without forcing page reflows.
-    function animateProgress() {
-      if (!isPaused && !document.hidden && timer !== undefined) {
-        const elapsed = performance.now() - startedAt;
-        const progress = 1 - Math.max(0, remaining - elapsed) / duration;
-
-        updateProgress(currentIndex, progress);
-      }
-
-      window.requestAnimationFrame(animateProgress);
-    }
-
     showSlide(0);
-    window.requestAnimationFrame(animateProgress);
   }
 </script>
