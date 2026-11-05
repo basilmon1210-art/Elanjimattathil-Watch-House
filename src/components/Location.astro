@@ -1,110 +1,24 @@
-
 ---
 import { site, directionsUrl } from "../config/site";
-
 const a = site.address;
 ---
-
 <section id="location" class="section bg-white">
   <div class="wrap">
     <p class="eyebrow">Find Us</p>
-
-    <h2 class="h2">
-      Visit {site.name}.
-    </h2>
-
-    <p class="text-muted mt-3">
-      {a.line}, {a.locality}, {a.region}
-    </p>
+    <h2 class="h2">Visit {site.name}.</h2>
+    <p class="text-muted mt-3">{a.line}, {a.locality}, {a.region}</p>
   </div>
-
   <div class="wrap mt-8">
-    <div
-      id="map-root"
-      class="relative w-full aspect-[4/3] md:aspect-[21/9] bg-beige rounded-[4px] overflow-hidden border border-[#e8e4da]"
-    >
-      <!-- Google Maps renders inside this element -->
-      <div
-        data-map
-        class="absolute inset-0"
-      ></div>
-
-      <!-- Loading message -->
-      <div
-        data-overlay
-        class="absolute inset-0 flex items-center justify-center bg-beige p-6 text-center"
-      >
-        <p data-msg class="text-muted text-sm">
-          Map will load when you reach this section.
-        </p>
+    <div id="map-root" class="relative w-full aspect-[4/3] md:aspect-[21/9] bg-beige rounded-[4px] overflow-hidden border border-[#e8e4da]">
+      <div data-map class="absolute inset-0"></div>
+      <div data-overlay class="absolute inset-0 flex items-center justify-center bg-beige p-6 text-center">
+        <p data-msg class="text-muted">Loading map&hellip;</p>
       </div>
     </div>
-
-    <a
-      href={directionsUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      class="btn btn-dark mt-6"
-    >
-      Get Directions
-    </a>
+    <a href={directionsUrl} target="_blank" rel="noopener" class="btn btn-dark mt-6">Get Directions</a>
   </div>
 </section>
-
 <script>
-  const root = document.getElementById("map-root");
-
-  if (root) {
-    let mapStarted = false;
-
-    async function loadMap() {
-      if (mapStarted) return;
-
-      mapStarted = true;
-
-      const message =
-        root.querySelector<HTMLElement>("[data-msg]");
-
-      if (message) {
-        message.textContent = "Loading map...";
-      }
-
-      try {
-        const { mountMap } = await import("../lib/maps");
-
-        await mountMap(root);
-      } catch (error) {
-        console.error("Google Maps loading failed:", error);
-
-        if (message) {
-          message.textContent =
-            "The map could not be loaded. Use Get Directions below.";
-        }
-      }
-    }
-
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          const approaching = entries.some(
-            (entry) => entry.isIntersecting
-          );
-
-          if (approaching) {
-            observer.disconnect();
-            void loadMap();
-          }
-        },
-        {
-          rootMargin: "300px 0px",
-          threshold: 0,
-        }
-      );
-
-      observer.observe(root);
-    } else {
-      // Fallback for older browsers.
-      void loadMap();
-    }
-  }
+  import { mountMap } from "../lib/maps";
+  mountMap(document.getElementById("map-root")!);
 </script>
