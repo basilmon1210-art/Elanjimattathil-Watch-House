@@ -1,52 +1,201 @@
+
 ---
 import { site } from "../config/site";
 const slides = site.heroSlides;
 ---
-<!-- Hero slider: each tab has a progress bar; when it fills, the next slide shows. Hover pauses. Edit slides in site.ts. -->
+
 <section id="home" style={`--secs:${site.heroSeconds}s`}>
-  <h1 class="sr-only">{site.name}: watch showroom in Piravom, Kerala</h1>
-  <div class="relative w-full overflow-hidden bg-beige aspect-[4/3] sm:aspect-[16/7] max-h-[720px]" data-stage>
+  <h1 class="sr-only">
+    {site.name}: watch showroom in Piravom, Kerala
+  </h1>
+
+  <div
+    class="relative w-full overflow-hidden bg-beige aspect-[4/3] sm:aspect-[16/7] max-h-[720px]"
+    data-stage
+  >
     {slides.map((s, i) => (
-      <div class={`absolute inset-0 transition-opacity duration-700 ${i === 0 ? "" : "opacity-0"}`} data-slide aria-hidden={i === 0 ? undefined : "true"}>
-        <div class="absolute inset-0 flex items-center justify-center font-serif text-3xl md:text-5xl uppercase tracking-[.25em] text-muted/50">{s.label}</div>
-        <img src={s.image} alt={s.alt} class="absolute inset-0 h-full w-full object-cover" loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : "auto"} onerror="this.remove()" />
+      <div
+        class={`absolute inset-0 transition-opacity duration-700 ${i === 0 ? "" : "opacity-0"}`}
+        data-slide
+        aria-hidden={i === 0 ? undefined : "true"}
+      >
+        <div class="absolute inset-0 flex items-center justify-center font-serif text-3xl md:text-5xl uppercase tracking-[.25em] text-muted/50">
+          {s.label}
+        </div>
+
+        <img
+          src={s.image}
+          alt={s.alt}
+          class="absolute inset-0 h-full w-full object-cover"
+          loading={i === 0 ? "eager" : "lazy"}
+          fetchpriority={i === 0 ? "high" : "auto"}
+          onerror="this.remove()"
+        />
       </div>
     ))}
   </div>
+
   <div class="wrap">
-    <div class="flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-5 md:justify-center" data-tabs>
+    <div
+      class="flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-5 md:justify-center"
+      data-tabs
+    >
       {slides.map((s) => (
-        <button type="button" class="tab shrink-0 text-center text-sm md:text-[15px]" data-tab>
+        <button
+          type="button"
+          class="tab shrink-0 text-center text-sm md:text-[15px]"
+          data-tab
+          aria-label={`Show ${s.label} slide`}
+        >
           <span class="block px-2 pb-3">{s.label}</span>
-          <span class="track"><span class="fill"></span></span>
+          <span class="track">
+            <span class="fill"></span>
+          </span>
         </button>
       ))}
     </div>
   </div>
 </section>
+
 <style>
-  .track { display: block; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--color-gold) 25%, white); overflow: hidden; }
-  .fill { display: block; height: 100%; background: var(--color-gold); transform: scaleX(0); transform-origin: left; }
-  .tab.active .fill { animation: fillbar var(--secs) linear forwards; }
-  #home:hover .tab.active .fill { animation-play-state: paused; }
-  @keyframes fillbar { to { transform: scaleX(1); } }
-  @media (prefers-reduced-motion: reduce) { .tab.active .fill { animation: none; transform: scaleX(1); } }
-</style>
-<script>
-  const tabs = [...document.querySelectorAll<HTMLElement>("[data-tab]")];
-  const slides = [...document.querySelectorAll<HTMLElement>("[data-slide]")];
-  let cur = 0;
-  function show(i: number) {
-    cur = i;
-    tabs.forEach((t) => t.classList.remove("active"));
-    void document.body.offsetWidth; // restart the progress animation
-    tabs[i].classList.add("active");
-    tabs.forEach((t, k) => k === i ? t.setAttribute("aria-current", "true") : t.removeAttribute("aria-current"));
-    slides.forEach((s, k) => { s.style.opacity = k === i ? "1" : "0"; s.toggleAttribute("aria-hidden", k !== i); });
+  .track {
+    display: block;
+    height: 4px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-gold) 25%, white);
+    overflow: hidden;
   }
-  tabs.forEach((t, i) => {
-    t.addEventListener("click", () => show(i));
-    t.querySelector(".fill")!.addEventListener("animationend", () => show((cur + 1) % tabs.length));
-  });
-  show(0);
+
+  .fill {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--color-gold);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .tab.active .fill {
+    will-change: transform;
+  }
+
+  .tab:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-slide] {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const section = document.querySelector<HTMLElement>("#home");
+
+  if (section) {
+    const tabs = [...section.querySelectorAll<HTMLButtonElement>("[data-tab]")];
+    const slides = [...section.querySelectorAll<HTMLElement>("[data-slide]")];
+
+    const duration =
+      (parseFloat(getComputedStyle(section).getPropertyValue("--secs")) || 6) * 1000;
+
+    let current = 0;
+    let progressAnimation: Animation | null = null;
+    let paused = false;
+
+    function show(index: number) {
+      if (!tabs.length || !slides.length) return;
+
+      // Cancel the previous progress animation completely.
+      progressAnimation?.cancel();
+      progressAnimation = null;
+
+      current = (index + tabs.length) % tabs.length;
+
+      tabs.forEach((tab, i) => {
+        tab.classList.toggle("active", i === current);
+
+        if (i === current) {
+          tab.setAttribute("aria-current", "true");
+        } else {
+          tab.removeAttribute("aria-current");
+        }
+      });
+
+      slides.forEach((slide, i) => {
+        slide.style.opacity = i === current ? "1" : "0";
+        slide.toggleAttribute("aria-hidden", i !== current);
+      });
+
+      // Reset every progress bar before starting the new one.
+      tabs.forEach((tab) => {
+        const fill = tab.querySelector<HTMLElement>(".fill");
+        if (fill) fill.style.transform = "scaleX(0)";
+      });
+
+      const activeFill = tabs[current].querySelector<HTMLElement>(".fill");
+
+      if (!activeFill) return;
+
+      // Start exactly one animation for the active slide.
+      progressAnimation = activeFill.animate(
+        [
+          { transform: "scaleX(0)" },
+          { transform: "scaleX(1)" }
+        ],
+        {
+          duration,
+          easing: "linear",
+          fill: "forwards"
+        }
+      );
+
+      if (paused || document.hidden) {
+        progressAnimation.pause();
+      }
+
+      // Only this animation can advance the slider.
+      const thisAnimation = progressAnimation;
+      const thisIndex = current;
+
+      thisAnimation.onfinish = () => {
+        if (progressAnimation === thisAnimation && current === thisIndex) {
+          show((current + 1) % tabs.length);
+        }
+      };
+    }
+
+    // Manual slide selection.
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => show(index));
+    });
+
+    // Pause while the visitor interacts with the hero area.
+    section.addEventListener("pointerenter", () => {
+      paused = true;
+      progressAnimation?.pause();
+    });
+
+    section.addEventListener("pointerleave", () => {
+      paused = false;
+
+      if (!document.hidden) {
+        progressAnimation?.play();
+      }
+    });
+
+    // Pause when the browser tab is hidden.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        progressAnimation?.pause();
+      } else if (!paused) {
+        progressAnimation?.play();
+      }
+    });
+
+    // Start the first slide immediately.
+    show(0);
+  }
 </script>
