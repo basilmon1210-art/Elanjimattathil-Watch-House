@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ivory: #faf9f6;
+  --color-beige: #f3f0e9;
+  --color-charcoal: #242424;
+  --color-muted: #777777;
+  --color-gold: #b89a62;
+  --font-serif: "Manrope", system-ui, sans-serif; /* kept as an alias: all text is Manrope */
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-brand: "Fraunces", Georgia, serif; /* only the moving brand names */
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { background: #fff; color: var(--color-charcoal); font-family: var(--font-sans); }
+
+.wrap { max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
+.section { padding-block: clamp(3.5rem, 8vw, 6rem); }
+.eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--color-gold); }
+/* Hierarchy: eyebrow 12px/600 > h2 ~38px/600 > h3 20px/600 > body 16px/400 muted */
+.h2 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); font-weight: 600; letter-spacing: -.01em; line-height: 1.2; margin-top: .5rem; }
+.card { background: #fff; border: 1px solid #e8e4da; border-radius: 4px; padding: 1.75rem; }
+.btn { display: inline-block; padding: .85rem 1.6rem; border-radius: 2px; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--color-charcoal); transition: background .2s, color .2s; }
+.btn-dark { background: var(--color-charcoal); color: #fff; }
+.btn-dark:hover { background: #000; }
+.btn-light { background: #fff; color: var(--color-charcoal); border-color: #fff; }
+.btn-light:hover { background: var(--color-ivory); }
+.btn-outline { background: transparent; color: var(--color-charcoal); }
+.btn-outline:hover { background: var(--color-charcoal); color: #fff; }
+
+/* Brand marquee: track holds the list 4 times, so shifting one copy (-25%) is a seamless loop even on wide screens */
+.marquee { overflow: hidden; }
+.marquee-track { display: flex; width: max-content; animation: slide var(--dur, 40s) linear infinite; }
+.marquee-track.reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-item { padding-inline: 2.5rem; font-family: var(--font-brand); font-size: 1.6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--color-muted); white-space: nowrap; }
+@keyframes slide { to { transform: translateX(-25%); } }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee { overflow-x: auto; }
+  .marquee-track { animation: none; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Hide scrollbar but preserve scrolling */
+html {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}

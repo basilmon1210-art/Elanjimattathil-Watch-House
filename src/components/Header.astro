@@ -1,0 +1,29 @@
+---
+import { site } from "../config/site";
+import Logo from "./Logo.astro";
+const cta = site.phone ? { href: `tel:${site.phone.replace(/\s/g, "")}`, label: "Call Us" } : { href: "#contact", label: "Contact" };
+---
+<header class="sticky top-0 z-40 bg-white border-b border-[#e8e4da]">
+  <div class="wrap flex items-center justify-between h-[4.5rem] md:h-24">
+    <Logo />
+    <nav aria-label="Main" class="hidden lg:flex items-center gap-8 text-sm">
+      {site.nav.map((n) => <a href={n.href} class="hover:text-gold transition-colors">{n.label}</a>)}
+      <a href={cta.href} class="btn btn-dark !py-2.5">{cta.label}</a>
+    </nav>
+    <button id="menu-btn" class="lg:hidden p-2" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 12h18M3 17h18" /></svg>
+    </button>
+  </div>
+  <nav id="menu" aria-label="Mobile" hidden class="lg:hidden border-t border-[#e8e4da] bg-white">
+    <div class="wrap py-4 flex flex-col gap-4 text-sm">
+      {site.nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      <a href={cta.href}>{cta.label}</a>
+    </div>
+  </nav>
+</header>
+<script>
+  const btn = document.getElementById("menu-btn")!, menu = document.getElementById("menu")!;
+  const set = (open: boolean) => { menu.hidden = !open; btn.setAttribute("aria-expanded", String(open)); };
+  btn.addEventListener("click", () => set(menu.hidden));
+  menu.addEventListener("click", (e) => { if ((e.target as HTMLElement).closest("a")) set(false); });
+</script>
