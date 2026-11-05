@@ -1,201 +1,244 @@
 
 ---
 import { site } from "../config/site";
-
-const slides = site.heroSlides;
-const durationMs = Math.max(site.heroSeconds * 1000, 1000);
+import Logo from "./Logo.astro";
 ---
 
-<section
-  id="home"
-  style={`--secs:${durationMs}ms`}
-  data-duration={durationMs}
->
-  <h1 class="sr-only">
-    {site.name}: watch showroom in Piravom, Kerala
-  </h1>
-
-  <!-- Hero image slider -->
-  <div
-    class="relative w-full overflow-hidden bg-beige aspect-[4/3] sm:aspect-[16/7] max-h-[720px]"
-    data-stage
-  >
-    {slides.map((s, i) => (
-      <div
-        class={`absolute inset-0 transition-opacity duration-700 ${
-          i === 0 ? "opacity-100" : "opacity-0"
-        }`}
-        data-slide
-        aria-hidden={i === 0 ? undefined : "true"}
-      >
-        <div class="absolute inset-0 flex items-center justify-center font-serif text-3xl md:text-5xl uppercase tracking-[.25em] text-muted/50">
-          {s.label}
-        </div>
-
-        <img
-          src={s.image}
-          alt={s.alt}
-          class="absolute inset-0 h-full w-full object-cover"
-          loading={i === 0 ? "eager" : "lazy"}
-          fetchpriority={i === 0 ? "high" : "auto"}
-          onerror="this.remove()"
-        />
-      </div>
-    ))}
-  </div>
-
-  <!-- Slide navigation and progress bars -->
-  <div class="wrap">
-    <div
-      class="flex gap-4 md:gap-8 overflow-x-auto no-scrollbar py-5 md:justify-center"
-      data-tabs
-    >
-      {slides.map((s, i) => (
-        <button
-          type="button"
-          class="tab shrink-0 text-center text-sm md:text-[15px]"
-          data-tab
-          aria-label={`Show ${s.label}`}
-          aria-current={i === 0 ? "true" : undefined}
-        >
-          <span class="block px-2 pb-3">{s.label}</span>
-
-          <span class="track">
-            <span class="fill"></span>
-          </span>
-        </button>
-      ))}
+<header class="site-header">
+  <div class="header-inner">
+    <!-- Brand logo -->
+    <div class="header-brand">
+      <Logo class="h-12 md:h-14" />
     </div>
+
+    <!-- Desktop navigation -->
+    <nav class="desktop-nav" aria-label="Main navigation">
+      {site.nav.map((item) => (
+        <a href={item.href} class="nav-link">
+          {item.label}
+        </a>
+      ))}
+
+      <a href="#location" class="contact-button">
+        Contact
+      </a>
+    </nav>
+
+    <!-- Mobile menu button -->
+    <button
+      type="button"
+      class="mobile-menu-button"
+      aria-label="Open navigation menu"
+      aria-expanded="false"
+      aria-controls="mobile-navigation"
+      data-menu-button
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
   </div>
-</section>
+
+  <!-- Mobile navigation -->
+  <nav
+    id="mobile-navigation"
+    class="mobile-nav"
+    aria-label="Mobile navigation"
+    data-mobile-nav
+    hidden
+  >
+    {site.nav.map((item) => (
+      <a href={item.href} class="mobile-nav-link">
+        {item.label}
+      </a>
+    ))}
+
+    <a href="#location" class="mobile-contact-button">
+      Contact
+    </a>
+  </nav>
+</header>
 
 <style>
-  .track {
-    display: block;
-    height: 4px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--color-gold) 25%, white);
-    overflow: hidden;
-  }
-
-  .fill {
-    display: block;
+  .site-header {
+    position: relative;
+    z-index: 50;
     width: 100%;
-    height: 100%;
-    background: var(--color-gold);
-    transform: scaleX(0);
-    transform-origin: left;
+    background: #fff;
+    border-bottom: 1px solid #f0eee9;
   }
 
-  .tab.active .fill {
-    animation: fillbar var(--secs) linear forwards;
+  .header-inner {
+    width: min(100% - 40px, 1200px);
+    min-height: 88px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
   }
 
-  @keyframes fillbar {
-    to {
-      transform: scaleX(1);
+  .header-brand {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(18px, 2vw, 32px);
+  }
+
+  .nav-link {
+    color: #242424;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 180ms ease;
+  }
+
+  .nav-link:hover {
+    color: #b89a62;
+  }
+
+  .contact-button,
+  .mobile-contact-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 114px;
+    min-height: 42px;
+    padding: 0 22px;
+    background: #242424;
+    color: #fff;
+    border: 1px solid #242424;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background 180ms ease;
+  }
+
+  .contact-button:hover,
+  .mobile-contact-button:hover {
+    background: #000;
+  }
+
+  .mobile-menu-button {
+    display: none;
+    width: 42px;
+    height: 42px;
+    padding: 10px;
+    border: 1px solid #e8e4da;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .mobile-menu-button span {
+    display: block;
+    width: 20px;
+    height: 1.5px;
+    margin: 4px auto;
+    background: #242424;
+    transition: transform 180ms ease;
+  }
+
+  .mobile-nav {
+    padding: 10px 20px 22px;
+    background: #fff;
+    border-top: 1px solid #f0eee9;
+  }
+
+  .mobile-nav[hidden] {
+    display: none;
+  }
+
+  .mobile-nav-link {
+    display: block;
+    padding: 14px 2px;
+    color: #242424;
+    font-size: 14px;
+    text-decoration: none;
+    border-bottom: 1px solid #f0eee9;
+  }
+
+  .mobile-contact-button {
+    margin-top: 18px;
+    width: 100%;
+  }
+
+  @media (max-width: 760px) {
+    .header-inner {
+      min-height: 72px;
+      width: calc(100% - 32px);
+    }
+
+    .header-brand :global(img) {
+      max-height: 46px;
+    }
+
+    .header-brand :global(svg) {
+      max-height: 30px;
+    }
+
+    .desktop-nav {
+      display: none;
+    }
+
+    .mobile-menu-button {
+      display: block;
+      flex-shrink: 0;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tab.active .fill {
-      animation: none;
-      transform: scaleX(1);
-    }
-
-    [data-slide] {
+    .nav-link,
+    .contact-button,
+    .mobile-contact-button,
+    .mobile-menu-button span {
       transition: none;
     }
   }
 </style>
 
 <script>
-  const section = document.querySelector<HTMLElement>("#home");
+  const menuButton =
+    document.querySelector<HTMLButtonElement>("[data-menu-button]");
 
-  if (section) {
-    const tabs = Array.from(
-      section.querySelectorAll<HTMLButtonElement>("[data-tab]")
-    );
+  const mobileNav =
+    document.querySelector<HTMLElement>("[data-mobile-nav]");
 
-    const slides = Array.from(
-      section.querySelectorAll<HTMLElement>("[data-slide]")
-    );
-
-    const duration = Math.max(
-      Number(section.dataset.duration) || 6000,
-      1000
-    );
-
-    let currentIndex = 0;
-    let timer: number | undefined;
-
-    function clearTimer() {
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-        timer = undefined;
-      }
+  if (menuButton && mobileNav) {
+    function closeMenu() {
+      mobileNav.hidden = true;
+      menuButton.setAttribute("aria-expanded", "false");
+      menuButton.setAttribute("aria-label", "Open navigation menu");
     }
 
-    function showSlide(index: number) {
-      if (!tabs.length || !slides.length) return;
+    menuButton.addEventListener("click", () => {
+      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
 
-      clearTimer();
-
-      currentIndex = (index + slides.length) % slides.length;
-
-      tabs.forEach((tab, i) => {
-        const active = i === currentIndex;
-
-        tab.classList.toggle("active", active);
-
-        if (active) {
-          tab.setAttribute("aria-current", "true");
-        } else {
-          tab.removeAttribute("aria-current");
-        }
-      });
-
-      slides.forEach((slide, i) => {
-        const active = i === currentIndex;
-
-        slide.style.opacity = active ? "1" : "0";
-        slide.setAttribute("aria-hidden", String(!active));
-      });
-
-      // Restart the selected progress bar.
-      const fill = tabs[currentIndex].querySelector<HTMLElement>(".fill");
-
-      if (fill) {
-        fill.style.animation = "none";
-        void fill.offsetWidth;
-        fill.style.animation = "";
-      }
-
-      // Automatically advance to the next slide.
-      if (slides.length > 1 && !document.hidden) {
-        timer = window.setTimeout(() => {
-          showSlide(currentIndex + 1);
-        }, duration);
-      }
-    }
-
-    // Manual tab selection.
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => {
-        showSlide(index);
-      });
-    });
-
-    // Pause while the browser tab is hidden.
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        clearTimer();
+      if (isOpen) {
+        closeMenu();
       } else {
-        showSlide(currentIndex);
+        mobileNav.hidden = false;
+        menuButton.setAttribute("aria-expanded", "true");
+        menuButton.setAttribute("aria-label", "Close navigation menu");
       }
     });
 
-    // Start the slider.
-    showSlide(0);
+    mobileNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", closeMenu);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeMenu();
+      }
+    });
   }
 </script>
