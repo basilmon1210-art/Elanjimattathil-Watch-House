@@ -1,0 +1,26 @@
+---
+import { site } from "../config/site";
+---
+<section id="services" class="section relative overflow-hidden bg-ivory lg:min-h-[640px]">
+  <div class="wrap grid gap-12 lg:grid-cols-[5fr_7fr] lg:gap-16">
+    <div>
+      <p class="eyebrow !text-[#8a6a2f] font-medium">Our Services</p>
+      <h2 class="h2 mt-4">Everything for your watch, in one place.</h2>
+      <p class="text-muted text-lg mt-6 max-w-sm">From choosing a watch to keeping it running beautifully.</p>
+      <!-- Image: public/images/services.webp (a close-up crop that bleeds off the left edge, like the reference). Hidden if missing. -->
+      <img src={site.servicesImage} alt={site.servicesImageAlt} loading="lazy" onerror="this.remove()"
+        class="mt-8 w-2/3 max-w-sm lg:absolute lg:left-0 lg:bottom-0 lg:mt-0 lg:w-[34%] lg:max-w-[460px]" />
+    </div>
+    <ol class="grid gap-x-10 gap-y-12 sm:grid-cols-2 content-start">
+      {site.services.map((s, i) => (
+        <li class="flex gap-4">
+          <span class="text-gold text-lg font-semibold pt-0.5">{String(i + 1).padStart(2, "0")}</span>
+          <div>
+            <h3 class="text-xl font-semibold leading-tight">{s.title}</h3>
+            <p class="text-muted mt-2 leading-relaxed">{s.text}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

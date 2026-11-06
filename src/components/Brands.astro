@@ -1,0 +1,76 @@
+
+---
+import { site } from "../config/site";
+
+const mid = Math.ceil(site.brands.length / 2);
+
+const rows = [
+  {
+    items: site.brands.slice(0, mid),
+    reverse: false,
+    dur: "45s",
+  },
+  {
+    items: site.brands.slice(mid),
+    reverse: true,
+    dur: "60s",
+  },
+];
+---
+
+<section
+  id="brands"
+  class="section bg-white border-y border-[#e8e4da]"
+>
+  <div class="wrap text-center">
+    <p class="eyebrow">Affiliated Brands</p>
+    <h2 class="h2">Brands you can trust.</h2>
+  </div>
+
+  <div class="mt-10 space-y-6">
+    {rows.map((r) => (
+      <div class="marquee">
+        <div
+          class={`marquee-track ${r.reverse ? "reverse" : ""}`}
+          style={`--dur:${r.dur}`}
+        >
+          {[0, 1, 2, 3].map((copy) =>
+            r.items.map((b) => (
+              <span
+                class="marquee-item"
+                aria-hidden={copy > 0 ? "true" : undefined}
+              >
+                {b}
+              </span>
+            ))
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tracks =
+    document.querySelectorAll<HTMLElement>(
+      "#brands .marquee-track"
+    );
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const track = entry.target as HTMLElement;
+
+          track.style.animationPlayState =
+            entry.isIntersecting ? "running" : "paused";
+        });
+      },
+      {
+        rootMargin: "100px",
+      }
+    );
+
+    tracks.forEach((track) => observer.observe(track));
+  }
+</script>

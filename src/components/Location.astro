@@ -1,0 +1,31 @@
+---
+import { site, directionsUrl } from "../config/site";
+const a = site.address;
+---
+<section id="location" class="section bg-white">
+  <div class="wrap">
+    <p class="eyebrow">Find Us</p>
+    <h2 class="h2">Visit {site.name}.</h2>
+    <p class="text-muted mt-3">{a.line}, {a.locality}, {a.region}</p>
+  </div>
+  <div class="wrap mt-8">
+    <div id="map-root" class="relative w-full aspect-[4/3] md:aspect-[21/9] bg-beige rounded-[4px] overflow-hidden border border-[#e8e4da]">
+      <div data-map class="absolute inset-0"></div>
+      <div data-overlay class="absolute inset-0 flex items-center justify-center bg-beige p-6 text-center">
+        <p data-msg class="text-muted">Loading map&hellip;</p>
+      </div>
+    </div>
+    <a href={directionsUrl} target="_blank" rel="noopener" class="btn btn-dark mt-6">Get Directions</a>
+  </div>
+</section>
+<script>
+  import { mountMap } from "../lib/maps";
+  // Google Maps is heavy: only start it when the section is about to scroll into view.
+  const root = document.getElementById("map-root")!;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((e) => {
+      if (e.some((x) => x.isIntersecting)) { io.disconnect(); mountMap(root); }
+    }, { rootMargin: "600px" });
+    io.observe(root);
+  } else mountMap(root);
+</script>
