@@ -1,7 +1,10 @@
+
 name = "elanjimattathil-watch-house"
 pages_build_output_dir = "public"
 compatibility_date = "2024-11-01"
-# Optional rate limiting: create a KV namespace, then uncomment and paste its id.
-# [[kv_namespaces]]
-# binding = "RATE"
-# id = "<KV_NAMESPACE_ID>"
+
+[vars]
+FIREBASE_PROJECT_ID = "elanjimattathil-watch-house"
+
+# Add your existing public frontend configuration here
+# after recovering the original values.
