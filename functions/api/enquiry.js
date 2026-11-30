@@ -172,10 +172,20 @@ export async function onRequestPost({ request, env }) {
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      console.error("Firestore save failed:", error);
-      return bad(500, "Unable to save your enquiry. Please try again.");
-    }
+  const error = await response.text();
+
+  console.error("FIRESTORE_ERROR:", {
+    status: response.status,
+    response: error
+  });
+
+  return json({
+    ok: false,
+    error: "Firestore rejected the enquiry.",
+    firebaseStatus: response.status,
+    details: error
+  }, 500);
+}
 
     const saved = await response.json();
 
