@@ -6,7 +6,7 @@ compatibility_date = "2024-11-01"
 [vars]
 FIREBASE_PROJECT_ID = "elanjimattathil-watch-house"
 ENQUIRY_FROM = "onboarding@resend.dev"
-ENQUIRY_TO = "your-resend-account@email.com"
+ENQUIRY_TO = "basilmon1210@gmail.com"
 
 # FIREBASE_PROJECT_ID must match project_id in the service-account JSON (verify!).
 # Secrets (FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) are NOT stored here: wrangler pages secret put.
