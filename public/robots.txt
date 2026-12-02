@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://elanjimattathil-watch-house.pages.dev/sitemap.xml
